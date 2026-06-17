@@ -1,49 +1,65 @@
-# Street Directionality Problem
+# Street Directionality Problem (SDP) - SAT Model
 
 **Author:** Aftab Ahmed Choudhry  
-**Course:** Combinatorial Problem Solving (CPS), MIRI, UPC (2025/26)
+**Course:** Combinatorial Problem Solving (CPS) - MIRI  
+**Technology:** Propositional Satisfiability (Kissat)  
 
 ## Overview
-This repository contains the complete modeling and implementation of the Street Directionality Problem using three distinct Combinatorial Problem Solving technologies:
+This project contains a C++ Propositional Satisfiability (SAT) formulation to solve the Street Directionality Problem. The model utilizes a custom DIMACS CNF constraint generator and the external `kissat` CDCL solver to maximize the number of one-way street conversions. It ensures the new shortest paths respect a maximum travel time threshold via temporal unrolling and a sequential counter wrapped in a binary search loop.
 
-1. **Constraint Programming (CP):** Implemented using the Gecode C++ toolkit.
-2. **Integer Linear Programming (ILP):** Implemented using the IBM ILOG CPLEX C++ API.
-3. **Propositional Satisfiability (SAT):** Implemented via a custom C++ DIMACS constraint generator and solved using the `kissat` CDCL engine.
+## Prerequisites
+To compile and execute this model on a Linux environment (Ubuntu), you must have the following installed:
+* **GCC / G++ Compiler** (supporting C++17)
+* **GNU Make**
+* **Kissat SAT Solver** (The program executes the solver via system calls using the bash pipeline. Ensure `kissat` is compiled and placed in `/usr/local/bin/` or added to your system's PATH so it can be invoked directly from the terminal).
 
-The objective across all three models is to maximize the number of two-way streets converted into one-way streets while strictly ensuring that the new shortest path travel times do not exceed a predefined percentage threshold over the original baseline.
+## Directory Structure
+* `./report.pdf` - Formal mathematical formulation and analysis of the SAT model.
+* `./README.md` - This file.
+* `./src/program.cc` - The main C++ source code containing the CNF generator and binary search logic.
+* `./src/Makefile` - Compilation script.
 
-## Project Structure
-Each technology delivery contains the following standard structure:
-* `src/`: Contains the completely self-contained C++ source code file (`program.cc`) and the compilation `Makefile`.
-* `out/`: Contains the optimal solution output files (`filename.out`) corresponding to the provided instances.
-
-## Compilation and Execution (Linux Platform)
-The programs are specifically designed to be compiled and executed on a standard Linux environment using the provided Makefiles.
-
-### Dependencies
-* **CP:** Requires the Gecode library to be installed and linked in the system environment.
-* **ILP:** Requires the IBM ILOG CPLEX Optimization Studio to be installed and linked.
-* **SAT:** Requires the `kissat` solver to be compiled and installed globally (accessible via the `kissat` bash command).
-
-### Compilation
-Navigate to the `src` directory of the desired technology and run the standard make command.
-
-```bash
-cd src/
+## Compilation Instructions
+1. Open a terminal and navigate to the `src` directory:
+```
+cd src
+```
+2. Compile the program using the provided Makefile:
+```
 make
 ```
+This will compile the C++ code and generate an executable named `program`.
 
-### Execution
-The programs strictly read the problem instance from standard input (`stdin`) and write the optimal solution to standard output (`stdout`). Any debugging information or internal solver logs are routed entirely to `stderr` to ensure perfect compatibility with automated evaluation checkers.
-
-To run a single instance and generate the output, use the following syntax:
-
-```bash
-./program < filename.inp > filename.out
+3. To clean the compiled binaries and the temporary SAT solver files (`tmp.rev`, `tmp.out`), run:
+```
+make clean
 ```
 
-*Note: The computational time limit of 60 seconds per instance is not handled internally by the C++ code. As per the project guidelines, it must be enforced externally using the Linux `timeout` command during batch execution.*
+## Execution Instructions
+The program reads the instance data from standard input (`stdin`) and outputs the optimal solution to standard output (`stdout`). Any internal solver pipeline warnings are routed to `stderr`.
 
-## Input and Output Format
-* **Input:** The instances provide the number of intersections $N$, an $N \times N$ matrix of transit times (where $-1$ indicates no connection), and the maximum allowed delay percentage $P$.
-* **Output:** The optimal output perfectly mirrors the original graph matrix, replacing closed lanes with $0$. The final line of the printed matrix is followed by the objective value (the total number of successfully converted streets) and an explicit list of the directed edges $(i, j)$ that were kept open in the converted one-way streets.
+To run a single instance, pass the input file via standard input redirection:
+```
+./program < ../instances/sdp.0.inp
+```
+
+To save the result directly to an output file:
+```
+./program < ../instances/sdp.0.inp > ../out/sdp.0.out
+```
+
+## Batch Run
+To execute all test cases automatically, run your provided bash script from inside the `src` directory:
+```
+./run_all.sh
+```
+
+Note: The C++ code is designed to solve one instance at a time without an internal chronometer. As per project guidelines, batch execution scripts should enforce the 60-second timeout externally using the Linux `timeout` command.
+
+### Output Format
+When the execution completes, the program will output:
+1. The size of the graph `n`.
+2. The distance matrix.
+3. The threshold percentage `p`.
+4. A list of coordinates `i j`, representing the newly converted one-way streets.
+5. A single integer at the end representing the optimal objective value (total number of converted streets).
